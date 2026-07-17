@@ -9,34 +9,42 @@ class MyStopWatch extends StatefulWidget {
 }
 
 class _MyStopWatchState extends State<MyStopWatch> {
-  int seconds = 0;
-  late Timer timer;
-  bool isRunning = false;
+  final Stopwatch _stopwatch = Stopwatch();
+  late final Timer timer;
+
   void _startTimer() {
-    if (!isRunning) {
-      isRunning = true;
-    }
+    _stopwatch.start();
   }
 
   void _stopTimer() {
-    if (isRunning) {
-      isRunning = false;
-    }
+    _stopwatch.stop();
   }
 
   void _onTick(Timer timer) {
-    setState(() {
-      if (isRunning) seconds++;
-    });
+    if (_stopwatch.isRunning) setState(() {});
   }
 
   @override
   void initState() {
     super.initState();
-    timer = Timer.periodic(const Duration(seconds: 1), _onTick);
+    timer = Timer.periodic(const Duration(milliseconds: 10), _onTick);
   }
 
-  String secondstotext() => seconds <= 1 ? '0 second' : '$seconds seconds';
+  String secondstotext() {
+    final elapsed = _stopwatch.elapsed;
+    final minutes = elapsed.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final seconds = elapsed.inSeconds.remainder(60).toString().padLeft(2, '0');
+    final milliseconds =
+        elapsed.inMilliseconds.remainder(1000).toString().padLeft(3, '0');
+    return '$minutes:$seconds:$milliseconds';
+  }
+
+  @override
+  void dispose() {
+    timer.cancel();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
